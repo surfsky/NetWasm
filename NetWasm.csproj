@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- WASM configuration when BuildForWasm is true -->
+  <PropertyGroup Condition="'$(BuildForWasm)' == 'true'">
+    <RuntimeIdentifier>wasi-wasm</RuntimeIdentifier>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+  <!-- WASM package reference when BuildForWasm is true -->
+  <ItemGroup Condition="'$(BuildForWasm)' == 'true'">
+    <PackageReference Include="Wasi.Sdk" Version="0.1.2-preview.10061" />
+  </ItemGroup>
+
+</Project>
