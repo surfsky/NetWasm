@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices.JavaScript;
 
 namespace NetWasm;
 
@@ -33,6 +34,9 @@ public static class Program
         // 测试WASI日期功能
         WasiDateTest.TestCurrentDate();
         WasiDateTest.TestPerformanceTiming();
+        
+        // 运行字符串辅助类测试
+        StringHelperTest.RunAllTests();
     }
     
     /**生成斐波那契数列 */

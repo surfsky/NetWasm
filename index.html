@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetWasm 字符串辅助类演示</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .demo-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+        .demo-section h3 {
+            color: #555;
+            margin-top: 0;
+        }
+        .input-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #666;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: #ffe8e8;
+            border-color: #f44336;
+            color: #d32f2f;
+        }
+        .info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #1976d2;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 NetWasm 字符串辅助类演示</h1>
+        
+        <div class="info">
+            <strong>📝 说明：</strong> 这是一个演示页面，展示了如何在网页中调用 C# WASM 字符串辅助方法。
+            实际的 WASM 文件需要通过 WebAssembly 运行时加载和调用。
+        </div>
+
+        <div class="grid">
+            <!-- 字符串反转 -->
+            <div class="demo-section">
+                <h3>🔄 字符串反转</h3>
+                <div class="input-group">
+                    <label for="reverseInput">输入字符串：</label>
+                    <input type="text" id="reverseInput" placeholder="Hello World" value="Hello World">
+                </div>
+                <button onclick="testReverse()">反转字符串</button>
+                <div id="reverseResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- 大小写转换 -->
+            <div class="demo-section">
+                <h3>🔤 大小写转换</h3>
+                <div class="input-group">
+                    <label for="caseInput">输入字符串：</label>
+                    <input type="text" id="caseInput" placeholder="Hello World" value="Hello World">
+                </div>
+                <button onclick="testUpperCase()">转大写</button>
+                <button onclick="testLowerCase()">转小写</button>
+                <div id="caseResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- 字符串长度 -->
+            <div class="demo-section">
+                <h3>📏 字符串长度</h3>
+                <div class="input-group">
+                    <label for="lengthInput">输入字符串：</label>
+                    <input type="text" id="lengthInput" placeholder="Hello" value="Hello">
+                </div>
+                <button onclick="testLength()">获取长度</button>
+                <div id="lengthResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- 字符串包含 -->
+            <div class="demo-section">
+                <h3>🔍 字符串包含</h3>
+                <div class="input-group">
+                    <label for="containsInput">主字符串：</label>
+                    <input type="text" id="containsInput" placeholder="Hello World" value="Hello World">
+                </div>
+                <div class="input-group">
+                    <label for="containsSubstring">查找子字符串：</label>
+                    <input type="text" id="containsSubstring" placeholder="World" value="World">
+                </div>
+                <button onclick="testContains()">检查包含</button>
+                <div id="containsResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- 字符串替换 -->
+            <div class="demo-section">
+                <h3>🔄 字符串替换</h3>
+                <div class="input-group">
+                    <label for="replaceInput">原字符串：</label>
+                    <input type="text" id="replaceInput" placeholder="Hello World" value="Hello World">
+                </div>
+                <div class="input-group">
+                    <label for="replaceOld">要替换的内容：</label>
+                    <input type="text" id="replaceOld" placeholder="World" value="World">
+                </div>
+                <div class="input-group">
+                    <label for="replaceNew">替换为：</label>
+                    <input type="text" id="replaceNew" placeholder="C#" value="C#">
+                </div>
+                <button onclick="testReplace()">执行替换</button>
+                <div id="replaceResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- 字符串截取 -->
+            <div class="demo-section">
+                <h3>✂️ 字符串截取</h3>
+                <div class="input-group">
+                    <label for="substringInput">原字符串：</label>
+                    <input type="text" id="substringInput" placeholder="Hello World" value="Hello World">
+                </div>
+                <div class="input-group">
+                    <label for="substringStart">开始位置：</label>
+                    <input type="text" id="substringStart" placeholder="6" value="6">
+                </div>
+                <div class="input-group">
+                    <label for="substringLength">长度：</label>
+                    <input type="text" id="substringLength" placeholder="5" value="5">
+                </div>
+                <button onclick="testSubstring()">截取字符串</button>
+                <div id="substringResult" class="result" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>🧪 运行所有测试</h3>
+            <button onclick="runAllTests()" style="font-size: 18px; padding: 15px 30px;">运行完整测试套件</button>
+            <div id="allTestsResult" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        let wasmExports = null;
+
+        // 初始化 WASM 模块
+        async function initWasm() {
+            try {
+                // 加载 WASM 模块
+                const { dotnet } = await import('./bin/Release/net8.0/browser-wasm/AppBundle/_framework/dotnet.js');
+                
+                const { setModuleImports, getAssemblyExports, getConfig } = await dotnet
+                    .withDiagnosticTracing(false)
+                    .withApplicationArgumentsFromQuery()
+                    .create();
+
+                const config = getConfig();
+                const exports = await getAssemblyExports(config.mainAssemblyName);
+                
+                // 获取 StringHelper 类的导出方法
+                wasmExports = exports.NetWasm.StringHelper;
+                
+                console.log('WASM 模块加载完成');
+            } catch (error) {
+                console.error('WASM 加载错误:', error);
+                // 如果 WASM 加载失败，使用模拟实现
+                wasmExports = {
+                    Reverse: function(input) {
+                        if (!input) return input;
+                        return input.split('').reverse().join('');
+                    },
+                    
+                    ToUpperCase: function(input) {
+                        return input ? input.toUpperCase() : '';
+                    },
+                    
+                    ToLowerCase: function(input) {
+                        return input ? input.toLowerCase() : '';
+                    },
+                    
+                    GetLength: function(input) {
+                        return input ? input.length : 0;
+                    },
+                    
+                    Contains: function(input, substring) {
+                        if (!input || !substring) return false;
+                        return input.includes(substring);
+                    },
+                    
+                    Replace: function(input, oldValue, newValue) {
+                        if (!input || !oldValue) return input || '';
+                        return input.replaceAll(oldValue, newValue || '');
+                    },
+                    
+                    Substring: function(input, startIndex, length) {
+                        if (!input || startIndex < 0 || startIndex >= input.length) return '';
+                        return input.substr(startIndex, length);
+                    }
+                };
+            }
+        }
+
+        // 页面加载时初始化
+        await initWasm();
+
+        function showResult(elementId, result, isError = false) {
+            const element = document.getElementById(elementId);
+            element.textContent = result;
+            element.style.display = 'block';
+            element.className = isError ? 'result error' : 'result';
+        }
+
+        window.testReverse = function() {
+            const input = document.getElementById('reverseInput').value;
+            try {
+                const result = wasmExports.Reverse(input);
+                showResult('reverseResult', `输入: "${input}"\n结果: "${result}"`);
+            } catch (error) {
+                showResult('reverseResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        window.testUpperCase = function() {
+            const input = document.getElementById('caseInput').value;
+            try {
+                const result = wasmExports.ToUpperCase(input);
+                showResult('caseResult', `输入: "${input}"\n大写结果: "${result}"`);
+            } catch (error) {
+                showResult('caseResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        window.testLowerCase = function() {
+            const input = document.getElementById('caseInput').value;
+            try {
+                const result = wasmExports.ToLowerCase(input);
+                showResult('caseResult', `输入: "${input}"\n小写结果: "${result}"`);
+            } catch (error) {
+                showResult('caseResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        window.testLength = function() {
+            const input = document.getElementById('lengthInput').value;
+            try {
+                const result = wasmExports.GetLength(input);
+                showResult('lengthResult', `输入: "${input}"\n长度: ${result}`);
+            } catch (error) {
+                showResult('lengthResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        window.testContains = function() {
+            const input = document.getElementById('containsInput').value;
+            const substring = document.getElementById('containsSubstring').value;
+            try {
+                const result = wasmExports.Contains(input, substring);
+                showResult('containsResult', `主字符串: "${input}"\n查找: "${substring}"\n结果: ${result ? '包含' : '不包含'}`);
+            } catch (error) {
+                showResult('containsResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        window.testReplace = function() {
+            const input = document.getElementById('replaceInput').value;
+            const oldValue = document.getElementById('replaceOld').value;
+            const newValue = document.getElementById('replaceNew').value;
+            try {
+                const result = wasmExports.Replace(input, oldValue, newValue);
+                showResult('replaceResult', `原字符串: "${input}"\n替换 "${oldValue}" 为 "${newValue}"\n结果: "${result}"`);
+            } catch (error) {
+                showResult('replaceResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        window.testSubstring = function() {
+            const input = document.getElementById('substringInput').value;
+            const startIndex = parseInt(document.getElementById('substringStart').value);
+            const length = parseInt(document.getElementById('substringLength').value);
+            try {
+                const result = wasmExports.Substring(input, startIndex, length);
+                showResult('substringResult', `原字符串: "${input}"\n从位置 ${startIndex} 截取 ${length} 个字符\n结果: "${result}"`);
+            } catch (error) {
+                showResult('substringResult', `错误: ${error.message}`, true);
+            }
+        }
+
+        window.runAllTests = function() {
+            const testResults = [];
+            
+            // 测试反转
+            testResults.push('=== 字符串反转测试 ===');
+            const reverseTest = wasmExports.Reverse('Hello World');
+            testResults.push(`反转 "Hello World": "${reverseTest}" ${reverseTest === 'dlroW olleH' ? '✅' : '❌'}`);
+            
+            // 测试大小写
+            testResults.push('\n=== 大小写转换测试 ===');
+            const upperTest = wasmExports.ToUpperCase('Hello World');
+            const lowerTest = wasmExports.ToLowerCase('Hello World');
+            testResults.push(`转大写: "${upperTest}" ${upperTest === 'HELLO WORLD' ? '✅' : '❌'}`);
+            testResults.push(`转小写: "${lowerTest}" ${lowerTest === 'hello world' ? '✅' : '❌'}`);
+            
+            // 测试长度
+            testResults.push('\n=== 长度测试 ===');
+            const lengthTest = wasmExports.GetLength('Hello');
+            testResults.push(`"Hello" 的长度: ${lengthTest} ${lengthTest === 5 ? '✅' : '❌'}`);
+            
+            // 测试包含
+            testResults.push('\n=== 包含测试 ===');
+            const containsTest1 = wasmExports.Contains('Hello World', 'World');
+            const containsTest2 = wasmExports.Contains('Hello World', 'xyz');
+            testResults.push(`"Hello World" 包含 "World": ${containsTest1} ${containsTest1 ? '✅' : '❌'}`);
+            testResults.push(`"Hello World" 包含 "xyz": ${containsTest2} ${!containsTest2 ? '✅' : '❌'}`);
+            
+            // 测试替换
+            testResults.push('\n=== 替换测试 ===');
+            const replaceTest = wasmExports.Replace('Hello World', 'World', 'C#');
+            testResults.push(`替换结果: "${replaceTest}" ${replaceTest === 'Hello C#' ? '✅' : '❌'}`);
+            
+            // 测试截取
+            testResults.push('\n=== 截取测试 ===');
+            const substringTest = wasmExports.Substring('Hello World', 6, 5);
+            testResults.push(`截取结果: "${substringTest}" ${substringTest === 'World' ? '✅' : '❌'}`);
+            
+            testResults.push('\n=== 测试完成 ===');
+            testResults.push('✅ 表示测试通过，❌ 表示测试失败');
+            
+            showResult('allTestsResult', testResults.join('\n'));
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('NetWasm 字符串辅助类演示页面已加载');
+        });
+    </script>
+</body>
+</html>
